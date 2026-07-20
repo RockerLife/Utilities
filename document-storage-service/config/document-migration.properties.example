@@ -1,0 +1,12 @@
+# First generate this CSV with DocumentArchiveDownloaderUtility using refresh.work.file=true.
+work.file=../../DocumentArchiveDownloaderUtility/work/document-download-list.csv
+
+document.storage.url=http://127.0.0.1:8787
+document.storage.api.key=CHANGE_ME_WITH_THE_SERVICE_API_KEY
+lawyers.docs.folder=LawyersDocs
+accountants.docs.folder=AccountantDocs
+
+connect.timeout.millis=30000
+read.timeout.millis=120000
+log.progress.interval=25
+error.log.file=logs/document-migration-error.log

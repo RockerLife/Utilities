@@ -1,0 +1,5 @@
+# Add these values to each calling application's external configuration.
+document.storage.url=http://127.0.0.1:8787
+document.storage.api.key=CHANGE_ME_WITH_THE_SAME_SERVICE_API_KEY
+document.storage.connect.timeout.millis=30000
+document.storage.read.timeout.millis=120000

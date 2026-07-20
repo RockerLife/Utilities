@@ -1,0 +1,6 @@
+/bin/
+/build/
+/logs/
+/work/
+*.class
+config/document-downloader.properties

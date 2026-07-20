@@ -1,0 +1,7 @@
+D:\Eclipse_Workspace_Practice\document-storage-service\src\com\protexure\storage\DocumentMetadata.java
+D:\Eclipse_Workspace_Practice\document-storage-service\src\com\protexure\storage\DocumentStorageServer.java
+D:\Eclipse_Workspace_Practice\document-storage-service\src\com\protexure\storage\DocumentStoreDao.java
+D:\Eclipse_Workspace_Practice\document-storage-service\src\com\protexure\storage\SecureDocumentPathUtil.java
+D:\Eclipse_Workspace_Practice\document-storage-service\client-src\com\protexure\storage\client\DocumentStorageClient.java
+D:\Eclipse_Workspace_Practice\document-storage-service\migration-src\com\protexure\storage\migration\DocumentMigrationClient.java
+D:\Eclipse_Workspace_Practice\document-storage-service\test\com\protexure\storage\SecureDocumentPathUtilTest.java

@@ -1,0 +1,23 @@
+# Use 0.0.0.0 only behind a firewall or HTTPS reverse proxy when callers are on other hosts.
+bind.host=127.0.0.1
+port=8787
+thread.count=8
+max.upload.bytes=104857600
+
+# Generate a long random value and put the same value in each authorized application.
+api.key=CHANGE_ME_WITH_AT_LEAST_32_RANDOM_CHARACTERS
+
+# Must be outside every Tomcat webapps directory.
+secure.document.root=D:/ProtexureSecureDocs
+
+# * accepts any safe category. Use a comma-separated allowlist to restrict callers.
+document.categories=*
+# Used when a caller does not send X-Source-Table.
+default.source.table=DocumentUpload
+
+jdbc.driver=net.sourceforge.jtds.jdbc.Driver
+jdbc.url=jdbc:jtds:sqlserver://SERVER_NAME:1433/DATABASE_NAME
+jdbc.user=USER_NAME
+jdbc.password=PASSWORD
+jdbc.query.timeout.seconds=30
+verify.database.on.start=true

@@ -1,0 +1,44 @@
+# Copy this file to document-downloader.properties and fill in your values.
+
+# SQL Server example:
+# jdbc.driver=com.microsoft.sqlserver.jdbc.SQLServerDriver
+# jdbc.url=jdbc:sqlserver://localhost:1433;databaseName=LawyersIns;encrypt=false
+
+# jTDS example:
+# jdbc.driver=net.sourceforge.jtds.jdbc.Driver
+# jdbc.url=jdbc:jtds:sqlserver://localhost:1433/LawyersIns
+
+jdbc.driver=com.microsoft.sqlserver.jdbc.SQLServerDriver
+jdbc.url=jdbc:sqlserver://SERVER_NAME:1433;databaseName=DATABASE_NAME;encrypt=false
+jdbc.user=USER_NAME
+jdbc.password=PASSWORD
+
+# Optional. Leave blank/commented if the tables are not under a schema prefix.
+db.schema=dbo
+
+# Use forward slashes or escaped backslashes in .properties files.
+output.dir=D:/DownloadedDocuments
+
+# Save hierarchy:
+#   output.dir/LawyersDocs/<QuoteNumber>/<file name from URL>
+#   output.dir/AccountantDocs/<QuoteNumber>/<file name from URL>
+# QuoteNumber is read from the DocUrl path segment after LawyersDocs/AccountantDocs.
+lawyers.docs.folder=LawyersDocs
+accountants.docs.folder=AccountantDocs
+
+connect.timeout.millis=30000
+read.timeout.millis=120000
+overwrite.existing=false
+
+# Database rows are first exported here, then downloads read from this file.
+work.file=work/document-download-list.csv
+
+# true = refresh work.file from database each run.
+# false = reuse existing work.file, useful for rerunning the exact same list.
+refresh.work.file=true
+
+# Prints an overall PROGRESS line after every N URLs. Use 0 to disable interval progress.
+log.progress.interval=25
+
+# Separate file for document failures, such as quote-number parse errors or download errors.
+error.log.file=logs/document-downloader-error.log
