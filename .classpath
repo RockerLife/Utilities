@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="src" path="DocumentArchiveDownloaderUtility/src"/>
+	<classpathentry kind="src" path="document-storage-service/client-src"/>
+	<classpathentry kind="src" path="document-storage-service/migration-src"/>
+	<classpathentry kind="src" path="document-storage-service/src"/>
+	<classpathentry kind="src" path="document-storage-service/test"/>
+	<classpathentry kind="src" path="PDFUpdated/src"/>
+	<classpathentry kind="lib" path="DocumentArchiveDownloaderUtility/dist/DocumentArchiveDownloaderUtility.jar"/>
+	<classpathentry kind="lib" path="DocumentArchiveDownloaderUtility/lib/jtds-1.2.2.jar"/>
+	<classpathentry kind="lib" path="document-storage-service/dist/DocumentMigrationClient.jar"/>
+	<classpathentry kind="lib" path="document-storage-service/dist/DocumentStorageClient.jar"/>
+	<classpathentry kind="lib" path="document-storage-service/dist/DocumentStorageService.jar"/>
+	<classpathentry kind="lib" path="document-storage-service/lib/jtds-1.2.2.jar"/>
+	<classpathentry kind="output" path="DocumentArchiveDownloaderUtility/bin"/>
+</classpath>
