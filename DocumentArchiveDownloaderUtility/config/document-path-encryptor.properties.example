@@ -1,0 +1,30 @@
+# Encrypt paths in all four document tables in one run. This utility never calls
+# SharePoint and does not read downloader CSVs. Run it after downloads finish.
+# Set DOCUMENT_STORAGE_KEY to the same Base64-encoded 256-bit AES key used by
+# LawyersIns and AccountantIns.
+
+jdbc.driver=net.sourceforge.jtds.jdbc.Driver
+jdbc.url=jdbc:jtds:sqlserver://SERVER_NAME:1433/SHARED_DATABASE_NAME
+jdbc.user=USER_NAME
+jdbc.password=PASSWORD
+jdbc.query.timeout.seconds=30
+db.schema=dbo
+
+sources=lawyers,accountants,brokerage,estimate
+source.lawyers.table=DocumentArchiveLW
+source.lawyers.id.column=DocumentID
+source.accountants.table=DocumentArchive
+source.accountants.id.column=DocumentID
+source.brokerage.table=BrokerageDocumentLW
+source.brokerage.id.column=DocumentID
+source.estimate.table=EstimateFormDocumentArchive
+source.estimate.id.column=FormDocumentKey
+
+# If the downloader used a filter for a source, use the same filter here.
+# source.lawyers.filter.column=DocFileName
+# source.lawyers.filter.value=document.pdf
+
+# Files must already exist below this root in the URL-derived layout.
+output.dir=D:/ProtexureDocuments
+log.progress.interval=25
+error.log.file=logs/document-path-encryptor-error.log

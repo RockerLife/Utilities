@@ -27,17 +27,3 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_DocumentStore_SourceTa
                AND object_id = OBJECT_ID('dbo.DocumentStore'))
     CREATE INDEX IX_DocumentStore_SourceTable_QuoteNumber
         ON dbo.DocumentStore (SourceTable, QuoteNumber);
-
-IF OBJECT_ID('dbo.DocumentDownloadAudit', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.DocumentDownloadAudit (
-        AuditId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-        DocumentId VARCHAR(50) NOT NULL,
-        QuoteNumber VARCHAR(50) NULL,
-        UserId VARCHAR(100) NULL,
-        DownloadDate DATETIME NOT NULL CONSTRAINT DF_DocumentDownloadAudit_DownloadDate DEFAULT GETDATE(),
-        ClientIp VARCHAR(50) NULL,
-        Result VARCHAR(30) NOT NULL,
-        ErrorMessage VARCHAR(1000) NULL
-    );
-END;

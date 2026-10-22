@@ -1,5 +1,7 @@
 # Use 0.0.0.0 only behind a firewall or HTTPS reverse proxy when callers are on other hosts.
 bind.host=127.0.0.1
+# The service refuses non-loopback binds unless this explicit warning flag is enabled.
+allow.insecure.remote.bind=false
 port=8787
 thread.count=8
 max.upload.bytes=104857600

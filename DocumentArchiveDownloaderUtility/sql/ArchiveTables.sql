@@ -1,0 +1,4 @@
+-- No schema changes are required.
+-- DocumentPathEncryptor replaces each legacy DocUrl with the same AES-GCM
+-- enc:v1: reference used by LawyersIns and AccountantIns.
+-- Verify DocUrl is wide enough for the encrypted relative document path.

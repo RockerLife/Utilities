@@ -1,0 +1,4 @@
+# Local files contain secrets and machine-specific paths.
+config/document-storage.properties
+config/document-migration.properties
+logs/

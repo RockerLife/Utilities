@@ -6,7 +6,7 @@ rem  Document Archive Downloader
 rem
 rem  How to use:
 rem    1. Keep this file in the project folder.
-rem    2. Update config\document-downloader.properties.
+rem    2. Select a downloader config and source table.
 rem    3. Double-click this file, or schedule this file in Task Scheduler.
 rem
 rem  This batch file is location independent.
@@ -15,7 +15,7 @@ rem ================================================================
 
 rem ---------- Simple Settings ----------
 set "CONFIG_FILE=config\document-downloader.properties"
-set "APP_JAR=dist\DocumentArchiveDownloaderUtility.jar"
+set "APP_JAR=dist\DocumentArchiveDownloader.jar"
 set "LIB_FOLDER=lib"
 set "LOG_FOLDER=logs"
 set "LOG_FILE=document-downloader.log"
@@ -31,6 +31,13 @@ if defined JAVA_HOME (
 )
 
 if not "%~1"=="" set "CONFIG_FILE=%~1"
+
+if "%CONFIG_FILE%"=="" (
+    echo ERROR: Pass a downloader properties file.
+    echo Example: run-download.bat config\lawyers-download.properties
+    popd
+    exit /b 1
+)
 
 if not exist "%LOG_FOLDER%" mkdir "%LOG_FOLDER%"
 set "FULL_LOG_FILE=%LOG_FOLDER%\%LOG_FILE%"

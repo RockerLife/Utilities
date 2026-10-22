@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Server port="8005" shutdown="SHUTDOWN">
+  <Listener className="org.apache.catalina.startup.VersionLoggerListener" />
+  <Listener className="org.apache.catalina.core.AprLifecycleListener" SSLEngine="on" />
+  <Listener className="org.apache.catalina.core.JreMemoryLeakPreventionListener" />
+  <Listener className="org.apache.catalina.mbeans.GlobalResourcesLifecycleListener" />
+  <Listener className="org.apache.catalina.core.ThreadLocalLeakPreventionListener" />
+  <GlobalNamingResources>
+    <Resource name="UserDatabase" auth="Container" type="org.apache.catalina.UserDatabase" description="User database that can be updated and saved" factory="org.apache.catalina.users.MemoryUserDatabaseFactory" pathname="conf/tomcat-users.xml" />
+  </GlobalNamingResources>
+  <Service name="Catalina">
+    <Connector port="8080" protocol="HTTP/1.1" connectionTimeout="40000" redirectPort="8443" />
+    <Engine name="Catalina" defaultHost="localhost">
+      <Realm className="org.apache.catalina.realm.LockOutRealm">
+        <Realm className="org.apache.catalina.realm.UserDatabaseRealm" resourceName="UserDatabase" />
+      </Realm>
+      <Host name="localhost" appBase="webapps" unpackWARs="true">
+        <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs" prefix="localhost_access_log" suffix=".txt" pattern="%h %l %u %t &quot;%r&quot; %s %b" />
+      </Host>
+      <Host name="portal.protexureaccountants.com" appBase="accountant_webapps" unpackWARs="true" autoDeploy="false" deployOnStartup="false">
+        <Context path="/AccountantIns" docBase="AccountantIns" reloadable="false" crossContext="true" cookies="false">
+          <Resource name="jdbc/accinsurancedb" auth="Container" type="javax.sql.DataSource" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" driverClassName="net.sourceforge.jtds.jdbc.Driver" url="jdbc:jtds:sqlserver://192.168.100.119:1433/accinsurancedb" maxIdle="10" maxActive="20" maxWait="-1" testOnBorrow="true" validationQuery="SELECT 1" />
+        </Context>
+        <Context path="/RatingEngine" docBase="RatingEngine" reloadable="true" crossContext="true">
+          <Resource name="jdbc/ratingdb" auth="Container" type="javax.sql.DataSource" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" driverClassName="net.sourceforge.jtds.jdbc.Driver" url="jdbc:jtds:sqlserver://192.168.100.119:1433/ratingdb" initialSize="1" maxIdle="10" validationInterval="120000" maxActive="20" maxWait="-1" testOnBorrow="true" validationQuery="SELECT 1" />
+        </Context>
+        <Context path="/ReRatingService" docBase="ReRatingService" cookies="false" crossContext="true" reloadable="true">
+          <Resource auth="Container" defaultAutoCommit="true" driverClassName="net.sourceforge.jtds.jdbc.Driver" initialSize="1" maxTotal="20" maxIdle="10" maxWaitMillis="-1" minEvictableIdleTimeMillis="180000" minIdle="1" name="jdbc/reratingdb" testOnBorrow="true" timeBetweenEvictionRunsMillis="180000" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://192.168.100.119:1433/accinsurancedb" validationInterval="120000" validationQuery="SELECT 1" />
+        </Context>
+        <Context path="/SecureOne" docBase="SecureOne" reloadable="true" crossContext="true" cookies="false">
+          <Resource name="jdbc/p1_secureonedb" auth="Container" type="javax.sql.DataSource" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" driverClassName="net.sourceforge.jtds.jdbc.Driver" url="jdbc:jtds:sqlserver://192.168.100.119:1433/SECUREONEDBFORJAVA" maxIdle="10" maxActive="20" maxWait="-1" testOnBorrow="true" validationQuery="SELECT 1" />
+        </Context>
+      </Host>
+      <Host name="portal.protexurelawyers.com" appBase="lawyers_webapps" unpackWARs="true" autoDeploy="false" deployOnStartup="false">
+        <Context path="/LawyersInsUI" docBase="LawyersInsUI" reloadable="false" crossContext="true" cookies="false" />
+        <Context path="/LawyersInsH" docBase="LawyersInsH" reloadable="false" crossContext="true" cookies="false" />
+        <Context path="/WebhookPG" docBase="WebhookPG" reloadable="false" crossContext="true" cookies="false" />
+        <Context path="/LawyersIns" docBase="LawyersIns" reloadable="false" crossContext="true" cookies="false">
+          <Resource name="jdbc/lawyersinsurancedb" auth="Container" type="javax.sql.DataSource" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" driverClassName="net.sourceforge.jtds.jdbc.Driver" url="jdbc:jtds:sqlserver://192.168.100.119:1433/accinsurancedb" maxIdle="10" maxActive="20" maxWait="-1" testOnBorrow="true" validationQuery="SELECT 1" />
+        </Context>
+        <Context path="/MeasurementReportServices" docBase="MeasurementReportServices" reloadable="false" crossContext="true" cookies="false">
+          <Resource name="jdbc/lawyersinsurancereportdb" auth="Container" type="javax.sql.DataSource" factory="org.apache.tomcat.jdbc.pool.DataSourceFactory" driverClassName="net.sourceforge.jtds.jdbc.Driver" url="jdbc:jtds:sqlserver://192.168.100.119:1433/accinsurancedb_dwh" maxIdle="10" maxActive="20" maxWait="-1" testOnBorrow="true" validationQuery="SELECT 1" />
+        </Context>
+      </Host>
+    </Engine>
+  </Service>
+</Server>

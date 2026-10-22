@@ -2,5 +2,6 @@
 /build/
 /logs/
 /work/
+/tmp/
 *.class
 config/document-downloader.properties

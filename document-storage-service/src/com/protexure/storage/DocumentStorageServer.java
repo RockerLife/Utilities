@@ -63,12 +63,13 @@ public final class DocumentStorageServer {
         if (threadCount < 1 || maxUploadBytes < 1) {
             throw new IllegalArgumentException("thread.count and max.upload.bytes must be positive");
         }
-
-        String configuredKey = required(config, "api.key");
-        if (configuredKey.length() < 24 || configuredKey.toUpperCase(Locale.ENGLISH).contains("CHANGE_ME")) {
-            throw new IllegalArgumentException("api.key must contain at least 24 non-placeholder characters");
+        if (!isLoopbackHost(host)
+                && !Boolean.parseBoolean(config.getProperty("allow.insecure.remote.bind", "false"))) {
+            throw new IllegalArgumentException(
+                    "Remote bind requires allow.insecure.remote.bind=true and an HTTPS reverse proxy/firewall");
         }
-        apiKey = configuredKey.getBytes(StandardCharsets.UTF_8);
+
+        apiKey = configuredApiKey(required(config, "api.key"));
         secureRoot = SecureDocumentPathUtil.secureRoot(required(config, "secure.document.root"));
         categories = configuredCategories(config.getProperty("document.categories", "*"));
         defaultSourceTable = configuredIdentifier(
@@ -281,8 +282,9 @@ public final class DocumentStorageServer {
         if (metadata == null || !"SUCCESS".equals(metadata.migrationStatus)) {
             throw new RequestFailure(404, "DOCUMENT_NOT_FOUND", "The requested document was not found");
         }
-        String authorizedQuote = requiredHeader(exchange, AUTHORIZED_OWNER_HEADER, AUTHORIZED_QUOTE_HEADER);
-        if (!metadata.quoteNumber.equalsIgnoreCase(authorizedQuote.trim())) {
+        String authorizedQuote = identifier(
+                requiredHeader(exchange, AUTHORIZED_OWNER_HEADER, AUTHORIZED_QUOTE_HEADER), "authorized owner ID", 50);
+        if (!metadata.quoteNumber.equalsIgnoreCase(authorizedQuote)) {
             throw new RequestFailure(403, "OWNER_ACCESS_DENIED", "The authorized owner does not match this document");
         }
 
@@ -531,6 +533,21 @@ public final class DocumentStorageServer {
             result.put(category.toLowerCase(Locale.ENGLISH), category);
         }
         return result;
+    }
+
+    static byte[] configuredApiKey(String configuredKey) {
+        if (configuredKey.length() < 32
+                || configuredKey.toUpperCase(Locale.ENGLISH).contains("CHANGE_ME")) {
+            throw new IllegalArgumentException("api.key must contain at least 32 non-placeholder characters");
+        }
+        return configuredKey.getBytes(StandardCharsets.UTF_8);
+    }
+
+    static boolean isLoopbackHost(String host) {
+        return "localhost".equalsIgnoreCase(host)
+                || "127.0.0.1".equals(host)
+                || "::1".equals(host)
+                || "0:0:0:0:0:0:0:1".equals(host);
     }
 
     private static String configuredIdentifier(String value, String label) {

@@ -16,9 +16,10 @@ set "BIN_DIR=bin"
 set "BUILD_DIR=build"
 set "DIST_DIR=dist"
 set "SOURCES_FILE=%BUILD_DIR%\sources.txt"
-set "MANIFEST_FILE=%BUILD_DIR%\MANIFEST.MF"
-set "JAR_FILE=%DIST_DIR%\DocumentArchiveDownloaderUtility.jar"
-set "MAIN_CLASS=com.mcgowan.utilities.documentarchive.DocumentArchiveDownloader"
+set "DOWNLOAD_MANIFEST=%BUILD_DIR%\DOWNLOAD.MF"
+set "ENCRYPT_MANIFEST=%BUILD_DIR%\ENCRYPT.MF"
+set "DOWNLOAD_JAR=%DIST_DIR%\DocumentArchiveDownloader.jar"
+set "ENCRYPT_JAR=%DIST_DIR%\DocumentPathEncryptor.jar"
 
 set "JAVAC_EXE=javac"
 set "JAR_EXE=jar"
@@ -57,19 +58,34 @@ if errorlevel 1 (
 
 (
     echo Manifest-Version: 1.0
-    echo Main-Class: %MAIN_CLASS%
+    echo Main-Class: com.mcgowan.utilities.documentarchive.DocumentArchiveDownloader
     echo Class-Path: ../lib/jtds-1.2.2.jar
     echo.
-) > "%MANIFEST_FILE%"
+) > "%DOWNLOAD_MANIFEST%"
 
-"%JAR_EXE%" cfm "%JAR_FILE%" "%MANIFEST_FILE%" -C "%BIN_DIR%" .
+"%JAR_EXE%" cfm "%DOWNLOAD_JAR%" "%DOWNLOAD_MANIFEST%" -C "%BIN_DIR%" .
 if errorlevel 1 (
-    echo ERROR: Jar export failed.
+    echo ERROR: Downloader jar export failed.
     popd
     exit /b 3
 )
 
+(
+    echo Manifest-Version: 1.0
+    echo Main-Class: com.mcgowan.utilities.documentarchive.DocumentPathEncryptor
+    echo Class-Path: ../lib/jtds-1.2.2.jar
+    echo.
+) > "%ENCRYPT_MANIFEST%"
+
+"%JAR_EXE%" cfm "%ENCRYPT_JAR%" "%ENCRYPT_MANIFEST%" -C "%BIN_DIR%" .
+if errorlevel 1 (
+    echo ERROR: Path encryptor jar export failed.
+    popd
+    exit /b 4
+)
+
 echo Build completed successfully.
-echo Jar file: %CD%\%JAR_FILE%
+echo Downloader jar: %CD%\%DOWNLOAD_JAR%
+echo Encryptor jar : %CD%\%ENCRYPT_JAR%
 popd
 exit /b 0

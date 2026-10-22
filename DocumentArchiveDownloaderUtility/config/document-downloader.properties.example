@@ -1,44 +1,34 @@
-# Copy this file to document-downloader.properties and fill in your values.
+# Export every configured source CSV first, then download all documents.
+# Each source is one application/database/table combination. CSV paths default to
+# work/<source>-download.csv, work/<source>-download-status.csv, and
+# work/<source>-download-failures.csv.
+sources=lawyers,accountants,brokerage,estimate
 
-# SQL Server example:
-# jdbc.driver=com.microsoft.sqlserver.jdbc.SQLServerDriver
-# jdbc.url=jdbc:sqlserver://localhost:1433;databaseName=LawyersIns;encrypt=false
-
-# jTDS example:
-# jdbc.driver=net.sourceforge.jtds.jdbc.Driver
-# jdbc.url=jdbc:jtds:sqlserver://localhost:1433/LawyersIns
-
-jdbc.driver=com.microsoft.sqlserver.jdbc.SQLServerDriver
-jdbc.url=jdbc:sqlserver://SERVER_NAME:1433;databaseName=DATABASE_NAME;encrypt=false
+jdbc.driver=net.sourceforge.jtds.jdbc.Driver
+jdbc.url=jdbc:jtds:sqlserver://SERVER_NAME:1433/SHARED_DATABASE_NAME
 jdbc.user=USER_NAME
 jdbc.password=PASSWORD
-
-# Optional. Leave blank/commented if the tables are not under a schema prefix.
 db.schema=dbo
 
-# Use forward slashes or escaped backslashes in .properties files.
-output.dir=D:/DownloadedDocuments
+source.lawyers.table=DocumentArchiveLW
+source.lawyers.id.column=DocumentID
 
-# Save hierarchy:
-#   output.dir/LawyersDocs/<QuoteNumber>/<file name from URL>
-#   output.dir/AccountantDocs/<QuoteNumber>/<file name from URL>
-# QuoteNumber is read from the DocUrl path segment after LawyersDocs/AccountantDocs.
-lawyers.docs.folder=LawyersDocs
-accountants.docs.folder=AccountantDocs
+source.accountants.table=DocumentArchive
+source.accountants.id.column=DocumentID
 
+source.brokerage.table=BrokerageDocumentLW
+source.brokerage.id.column=DocumentID
+
+source.estimate.table=EstimateFormDocumentArchive
+source.estimate.id.column=FormDocumentKey
+
+# Optional exact-match criterion per source. Set both properties or neither.
+# source.lawyers.filter.column=DocFileName
+# source.lawyers.filter.value=document.pdf
+
+# Root folder; the first URL path segment after the host is preserved.
+output.dir=D:/ProtexureDocuments
 connect.timeout.millis=30000
 read.timeout.millis=120000
-overwrite.existing=false
-
-# Database rows are first exported here, then downloads read from this file.
-work.file=work/document-download-list.csv
-
-# true = refresh work.file from database each run.
-# false = reuse existing work.file, useful for rerunning the exact same list.
-refresh.work.file=true
-
-# Prints an overall PROGRESS line after every N URLs. Use 0 to disable interval progress.
 log.progress.interval=25
-
-# Separate file for document failures, such as quote-number parse errors or download errors.
 error.log.file=logs/document-downloader-error.log

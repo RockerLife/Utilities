@@ -680,6 +680,7 @@ verify.database.on.start=true
     setup_sequence_num_id = restart_num(document, number_num_id)
     for item in [
         "Run sql/DocumentStore.sql in the metadata database used by the service.",
+        "Run sql/DocumentDownloadAudit.sql to create dbo.DocumentDownload_audit in accinsurancedb_audit.",
         "Create secure.document.root outside every Tomcat webapps directory.",
         "Grant the service account modify permission only on the secure root and required log/config locations.",
         "Back up the secure root and DocumentStore together; a file backup without its metadata is incomplete.",
@@ -942,7 +943,7 @@ UPDATE dbo.DocumentArchive
  WHERE ArchiveId = ?
    AND StorageDocumentId IS NULL;
 """)
-    add_callout(document, "Current utility gap", "The current DocumentMigrationClient uploads CSV entries and logs documentId, but it does not update DocumentArchive or DocumentArchiveLW. Do not treat migration as complete until each successful UUID is written back to the exact source row using its primary key.", AMBER)
+    add_callout(document, "Implemented migration behavior", "The independently deployed archive-downloader utility owns the full migration flow. It checks the exact source row, skips an existing valid UUID, downloads the SharePoint document, uploads it through the storage-service HTTP API, and writes the returned UUID to StorageDocumentId with a guarded prepared statement.", GREEN)
 
     add_heading(document, "8.5 Validation before cutover", 2)
     for item in [
@@ -1083,6 +1084,7 @@ X-Authorized-Owner-Id: QN-0000123
     add_heading(document, "Appendix B. Implementation checklist", 1)
     checklist = [
         "DocumentStore.sql executed successfully.",
+        "DocumentDownloadAudit.sql created accinsurancedb_audit.dbo.DocumentDownload_audit.",
         "Secure document root created outside Tomcat.",
         "Service configuration contains production JDBC values and API key.",
         "document.categories is LawyersDocs,AccountantDocs.",

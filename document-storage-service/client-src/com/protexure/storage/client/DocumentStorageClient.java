@@ -9,14 +9,16 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Standard-library client for applications and migration jobs. */
+/** Standard-library client for document upload and download applications. */
 public final class DocumentStorageClient {
     private static final String API_KEY_HEADER = "X-Document-Api-Key";
     private static final String CORRELATION_ID_HEADER = "X-Correlation-Id";
@@ -30,14 +32,16 @@ public final class DocumentStorageClient {
     private final int readTimeoutMillis;
 
     public DocumentStorageClient(String baseUrl, String apiKey, int connectTimeoutMillis, int readTimeoutMillis) {
-        if (baseUrl == null || !(baseUrl.startsWith("http://") || baseUrl.startsWith("https://"))) {
-            throw new IllegalArgumentException("Document storage URL must use http or https");
+        String configuredKey = apiKey == null ? "" : apiKey.trim();
+        if (configuredKey.length() < 32
+                || configuredKey.toUpperCase(Locale.ENGLISH).contains("CHANGE_ME")) {
+            throw new IllegalArgumentException("Document storage API key must contain at least 32 non-placeholder characters");
         }
-        if (apiKey == null || apiKey.length() < 24) {
-            throw new IllegalArgumentException("Document storage API key is missing or too short");
+        if (connectTimeoutMillis < 1 || readTimeoutMillis < 1) {
+            throw new IllegalArgumentException("Document storage timeouts must be positive");
         }
-        this.baseUrl = trimTrailingSlash(baseUrl);
-        this.apiKey = apiKey;
+        this.baseUrl = validatedBaseUrl(baseUrl);
+        this.apiKey = configuredKey;
         this.connectTimeoutMillis = connectTimeoutMillis;
         this.readTimeoutMillis = readTimeoutMillis;
     }
@@ -158,6 +162,7 @@ public final class DocumentStorageClient {
         connection.setConnectTimeout(connectTimeoutMillis);
         connection.setReadTimeout(readTimeoutMillis);
         connection.setUseCaches(false);
+        connection.setInstanceFollowRedirects(false);
         connection.setRequestProperty(API_KEY_HEADER, apiKey);
         connection.setRequestProperty(CORRELATION_ID_HEADER, UUID.randomUUID().toString());
         return connection;
@@ -202,6 +207,34 @@ public final class DocumentStorageClient {
             result = result.substring(0, result.length() - 1);
         }
         return result;
+    }
+
+    private static String validatedBaseUrl(String value) {
+        try {
+            URL url = new URL(trimTrailingSlash(value == null ? "" : value));
+            String protocol = url.getProtocol().toLowerCase(Locale.ENGLISH);
+            String path = url.getPath();
+            if (url.getHost().length() == 0
+                    || url.getUserInfo() != null
+                    || url.getQuery() != null
+                    || url.getRef() != null
+                    || !(path.length() == 0 || "/".equals(path))) {
+                throw new IllegalArgumentException("Document storage URL must be a server origin without credentials, path, query, or fragment");
+            }
+            if (!"https".equals(protocol) && !("http".equals(protocol) && isLoopbackHost(url.getHost()))) {
+                throw new IllegalArgumentException("Document storage URL must use HTTPS unless it targets localhost");
+            }
+            return trimTrailingSlash(url.toExternalForm());
+        } catch (MalformedURLException ex) {
+            throw new IllegalArgumentException("Document storage URL is invalid", ex);
+        }
+    }
+
+    private static boolean isLoopbackHost(String host) {
+        return "localhost".equalsIgnoreCase(host)
+                || "127.0.0.1".equals(host)
+                || "[::1]".equals(host)
+                || "[0:0:0:0:0:0:0:1]".equals(host);
     }
 
     public static final class UploadResponse {

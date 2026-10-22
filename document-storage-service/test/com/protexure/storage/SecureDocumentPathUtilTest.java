@@ -1,5 +1,7 @@
 package com.protexure.storage;
 
+import com.protexure.storage.client.DocumentStorageClient;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -8,6 +10,8 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 public class SecureDocumentPathUtilTest {
+    private static final String API_KEY = "0123456789abcdef0123456789abcdef";
+
     public static void main(String[] args) throws Exception {
         Path temporaryRoot = Files.createTempDirectory("secure-document-path-test");
         try {
@@ -44,6 +48,30 @@ public class SecureDocumentPathUtilTest {
             expectFailure(new CheckedAction() {
                 public void run() throws Exception {
                     SecureDocumentPathUtil.safeOriginalFileName("../secret.pdf");
+                }
+            });
+
+            if (!DocumentStorageServer.isLoopbackHost("127.0.0.1")
+                    || DocumentStorageServer.isLoopbackHost("0.0.0.0")) {
+                throw new AssertionError("Loopback bind validation is incorrect");
+            }
+            DocumentStorageServer.configuredApiKey(API_KEY);
+            expectFailure(new CheckedAction() {
+                public void run() {
+                    DocumentStorageServer.configuredApiKey("CHANGE_ME_WITH_AT_LEAST_32_CHARACTERS");
+                }
+            });
+
+            new DocumentStorageClient("http://127.0.0.1:8787", API_KEY, 1000, 1000);
+            new DocumentStorageClient("https://documents.example.com", API_KEY, 1000, 1000);
+            expectFailure(new CheckedAction() {
+                public void run() {
+                    new DocumentStorageClient("http://documents.example.com", API_KEY, 1000, 1000);
+                }
+            });
+            expectFailure(new CheckedAction() {
+                public void run() {
+                    new DocumentStorageClient("https://documents.example.com/api", API_KEY, 1000, 1000);
                 }
             });
 
