@@ -53,6 +53,8 @@ For each legacy row it:
 
 Set `DOCUMENT_STORAGE_KEY` to the same Base64-encoded 256-bit AES key used by LawyersIns and AccountantIns, then run:
 
+Generate that key once with `powershell -File New-DocumentStorageKey.ps1`, save it securely, and manually set `DOCUMENT_STORAGE_KEY` to that value for LawyersIns, AccountantIns, and the encryptor. Do not generate a replacement after encrypting document paths; the old references require the original key.
+
 ```bat
 run-encrypt-paths.bat config\document-path-encryptor.properties
 ```
